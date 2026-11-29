@@ -26,6 +26,7 @@ urlpatterns = [
     path('accounts/', include('accounts_app.urls')),
     path('courses/', include('courses_app.urls')),
     path('teacher_face/', include('teacher_face_app.urls')),
+    path('/api/', include('api_app.urls')),
 ]
 
 

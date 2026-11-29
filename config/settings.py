@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     'home_app',
     'courses_app',
     'teacher_face_app',
+    'api_app',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [

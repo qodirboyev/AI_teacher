@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{% static 'css/teacher_face.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
+    <script src="{% static 'js/teacher_face.js' %}" defer></script>
 </head>
 <body>
 <!-- header section -->
@@ -37,29 +38,71 @@
     </div>
 <!-- /back button -->
 
-
-<!-- teacher section -->
 <div class="contener">
-<section class="teacher_section">
-    <div class="teacher_box">
-        <div class="status_div">
-            <span>•</span>xabar status
-        </div>
-        <div class="face_div">
-            <div>
-                <span class="koz"></span><span class="koz"></span>
-            </div>
-            <div class="ovoz"></div>
-        </div>
-        <div class="button_div">
-            <span class="mkr"><i class="fa-solid fa-microphone"></i></span>
-            <span class="push"><i class="fa-solid fa-paper-plane"></i></span>
-        </div>
-    </div>
-</section>
-</div>
-<!-- teacher section -->
+    <section class="teacher_section">
+        <div class="teacher_box">
 
+            <!-- STATUS -->
+            <div class="status_div">
+                <span>•</span>
+                <p id="statusText">Tayyor</p>
+            </div>
+
+            <!-- USER VA AI MATNI -->
+            <div class="conversation_div">
+                <p>
+                    Siz:
+                    <span id="userText">...</span>
+                </p>
+
+                <p>
+                    AI:
+                    <span id="aiText">...</span>
+                </p>
+            </div>
+
+            <!-- AI FACE -->
+            <div class="face_div" id="teacherFace">
+                <div>
+                    <span class="koz"></span>
+                    <span class="koz"></span>
+                </div>
+
+                <div class="ovoz"></div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="button_div">
+
+                <button
+                    type="button"
+                    class="mkr"
+                    id="micButton"
+                    aria-label="Gapirish"
+                >
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+
+                <button
+                    type="button"
+                    class="push"
+                    id="sendButton"
+                    aria-label="Yuborish"
+                    disabled
+                >
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+
+            </div>
+
+        </div>
+    </section>
+</div>
+
+<!-- Django CSRF -->
+<form hidden>
+    {% csrf_token %}
+</form>
 
 <!-- footer section -->
     <footer class="footer_section">

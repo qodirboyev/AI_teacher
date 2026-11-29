@@ -29,6 +29,10 @@
     text-align: center;
 }
 
+.status_div p{
+    display: inline-block;
+}
+
 .status_div span{
     color: rgb(255 0 0 / 0.88);
     font-size: 1.2rem;
@@ -83,7 +87,7 @@
 }
 
 
-.button_div > span{
+.button_div > button{
     display: inline-block;
     color: white;
     box-sizing: border-box;
