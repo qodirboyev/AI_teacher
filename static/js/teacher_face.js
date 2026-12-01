@@ -1,10 +1,9 @@
-
 // ==========================================
 // 1. API MANZILI
 // ==========================================
 
-// Bu yerga o'zing yaratgan Django endpointni yozasan.
-const API_URL = "api/gemini_respons/";
+// Django urls.py dagi manzil bilan bir xil bo'lishi kerak (boshiga / qo'yildi)
+const API_URL = "/api/gemini_respons/";
 
 
 // ==========================================
@@ -48,7 +47,9 @@ let recognitionError = false;
 // ==========================================
 
 function setStatus(message) {
-    statusText.textContent = message;
+    if (statusText) {
+        statusText.textContent = message;
+    }
 }
 
 
@@ -62,26 +63,15 @@ const SpeechRecognition =
 
 let recognition = null;
 
-
 if (SpeechRecognition) {
-
     recognition = new SpeechRecognition();
-
     recognition.lang = "uz-UZ";
-
     recognition.continuous = false;
-
     recognition.interimResults = false;
-
     recognition.maxAlternatives = 1;
-
-
 } else {
-
     setStatus("Brauzeringiz ovozni aniqlashni qo'llamaydi.");
-
-    micButton.disabled = true;
-
+    if (micButton) micButton.disabled = true;
 }
 
 
@@ -89,37 +79,26 @@ if (SpeechRecognition) {
 // 7. MIKROFON TUGMASI
 // ==========================================
 
-micButton.addEventListener("click", function () {
+if (micButton) {
+    micButton.addEventListener("click", function () {
+        if (!recognition || isBusy || isListening) {
+            return;
+        }
 
-    if (!recognition || isBusy || isListening) {
-        return;
-    }
+        recognizedText = "";
+        if (userText) userText.textContent = "...";
+        if (sendButton) sendButton.disabled = true;
 
-    recognizedText = "";
-
-    userText.textContent = "...";
-
-    sendButton.disabled = true;
-
-    try {
-
-        micButton.disabled = true;
-
-        recognition.start();
-
-    }
-
-    catch (error) {
-
-        console.error("Microphone error:", error);
-
-        micButton.disabled = false;
-
-        setStatus("Mikrofonni ishga tushirib bo'lmadi.");
-
-    }
-
-});
+        try {
+            micButton.disabled = true;
+            recognition.start();
+        } catch (error) {
+            console.error("Microphone error:", error);
+            micButton.disabled = false;
+            setStatus("Mikrofonni ishga tushirib bo'lmadi.");
+        }
+    });
+}
 
 
 // ==========================================
@@ -127,15 +106,10 @@ micButton.addEventListener("click", function () {
 // ==========================================
 
 if (recognition) {
-
     recognition.onstart = function () {
-
         isListening = true;
-
         recognitionError = false;
-
         setStatus("🎤 Eshitayapman...");
-
     };
 
 
@@ -144,7 +118,6 @@ if (recognition) {
     // ======================================
 
     recognition.onresult = function (event) {
-
         const result = event.results[event.resultIndex];
 
         if (!result || !result.isFinal) {
@@ -158,13 +131,12 @@ if (recognition) {
         }
 
         // User gapini HTMLga chiqarish
-        userText.textContent = recognizedText;
+        if (userText) userText.textContent = recognizedText;
 
         // Yuborish tugmasini yoqish
-        sendButton.disabled = false;
+        if (sendButton) sendButton.disabled = false;
 
         setStatus("Matn tayyor. Yuborishingiz mumkin.");
-
     };
 
 
@@ -173,38 +145,22 @@ if (recognition) {
     // ======================================
 
     recognition.onerror = function (event) {
-
         console.error("Speech recognition error:", event.error);
-
         recognitionError = true;
 
         const errors = {
-
-            "not-allowed":
-                "Mikrofon uchun ruxsat berilmadi.",
-
-            "service-not-allowed":
-                "Ovozni aniqlash xizmati taqiqlangan.",
-
-            "no-speech":
-                "Ovoz aniqlanmadi. Qayta gapiring.",
-
-            "audio-capture":
-                "Mikrofon topilmadi.",
-
-            "network":
-                "Ovozni aniqlashda tarmoq xatoligi.",
-
-            "aborted":
-                "Tinglash bekor qilindi."
-
+            "not-allowed": "Mikrofon uchun ruxsat berilmadi.",
+            "service-not-allowed": "Ovozni aniqlash xizmati taqiqlangan.",
+            "no-speech": "Ovoz aniqlanmadi. Qayta gapiring.",
+            "audio-capture": "Mikrofon topilmadi.",
+            "network": "Ovozni aniqlashda tarmoq xatoligi.",
+            "aborted": "Tinglash bekor qilindi."
         };
 
         setStatus(
             errors[event.error] ||
             "Ovoz aniqlashda xatolik yuz berdi."
         );
-
     };
 
 
@@ -213,27 +169,20 @@ if (recognition) {
     // ======================================
 
     recognition.onend = function () {
-
         isListening = false;
 
-        if (!isBusy) {
+        if (!isBusy && micButton) {
             micButton.disabled = false;
         }
 
         if (recognizedText) {
-
             setStatus("Matn tayyor. Yuborishingiz mumkin.");
-
         } else if (!recognitionError) {
-
             setStatus("Nutq aniqlanmadi. Qayta urinib ko'ring.");
-
         }
 
         recognitionError = false;
-
     };
-
 }
 
 
@@ -241,11 +190,11 @@ if (recognition) {
 // 12. YUBORISH TUGMASI
 // ==========================================
 
-sendButton.addEventListener("click", function () {
-
-    sendMessage(recognizedText);
-
-});
+if (sendButton) {
+    sendButton.addEventListener("click", function () {
+        sendMessage(recognizedText);
+    });
+}
 
 
 // ==========================================
@@ -253,125 +202,78 @@ sendButton.addEventListener("click", function () {
 // ==========================================
 
 async function sendMessage(message) {
-
     if (!message || !message.trim()) {
-
         setStatus("Avval gapiring.");
-
         return;
-
     }
 
     if (isBusy || isListening) {
         return;
     }
 
-    if (API_URL === "/YOUR_API_ENDPOINT/") {
-
+    if (!API_URL || API_URL === "/YOUR_API_ENDPOINT/") {
         setStatus("API_URL manzilini sozlang.");
-
         console.error("Django API endpoint manzili kiritilmagan.");
-
         return;
-
     }
 
     isBusy = true;
-
-    micButton.disabled = true;
-
-    sendButton.disabled = true;
+    if (micButton) micButton.disabled = true;
+    if (sendButton) sendButton.disabled = true;
 
     setStatus("🤖 AI javob tayyorlayapti...");
 
-
     // Request headerlari
     const headers = {
-
         "Content-Type": "application/json"
-
     };
 
     if (csrfToken) {
-
         headers["X-CSRFToken"] = csrfToken;
-
     }
 
-
     try {
-
         // Backendga POST so'rov
         const response = await fetch(API_URL, {
-
             method: "POST",
-
             headers: headers,
-
             body: JSON.stringify({
-
                 message: message
-
             })
-
         });
-
 
         // HTTP xatolikni tekshirish
         if (!response.ok) {
-
-            throw new Error(
-                "Server xatoligi: " + response.status
-            );
-
+            throw new Error("Server xatoligi: " + response.status);
         }
 
-
-        // JSON javobni olish
+        // JSON javobni olish (TUZATILGAN QISM)
         const data = await response.json();
-
 
         // Backenddan kelgan javob
         const answer = data.response;
 
-
         if (typeof answer !== "string" || !answer.trim()) {
-
-            throw new Error(
-                "Backend javobida response topilmadi."
-            );
-
+            throw new Error("Backend javobida 'response' maydoni topilmadi.");
         }
 
-
         // AI javobini HTMLga chiqarish
-        aiText.textContent = answer;
-
+        if (aiText) aiText.textContent = answer;
 
         // Savolni qayta yuborishning oldini olish
         recognizedText = "";
 
-
         // AI javobini ovozga aylantirish
         speakText(answer);
 
-
-    }
-
-    catch (error) {
-
+    } catch (error) {
         console.error("Backend error:", error);
-
-        setStatus("❌ Backend bilan bog'lanishda xatolik.");
+        setStatus("❌ Backend bilan bog'lanishda xatolik: " + error.message);
 
         isBusy = false;
-
-        micButton.disabled = !recognition;
-
-        sendButton.disabled = !recognizedText;
-
+        if (micButton) micButton.disabled = !recognition;
+        if (sendButton) sendButton.disabled = !recognizedText;
     }
-
 }
 
 
@@ -380,82 +282,46 @@ async function sendMessage(message) {
 // ==========================================
 
 function speakText(text) {
-
     if (!("speechSynthesis" in window)) {
-
         setStatus("Brauzeringiz ovoz chiqarishni qo'llamaydi.");
-
         finishSpeaking();
-
         return;
-
     }
-
 
     // Oldingi ovozni to'xtatish
     window.speechSynthesis.cancel();
 
-
     // Gapiriladigan matn obyekti
     const speech = new SpeechSynthesisUtterance(text);
 
-
     // Ovoz sozlamalari
     speech.lang = "uz-UZ";
-
     speech.rate = 1;
-
     speech.pitch = 1;
-
     speech.volume = 1;
 
-
-    // ======================================
-    // AI GAPIRISHNI BOSHLADI
-    // ======================================
-
+    // AI gapirishni boshladi
     speech.onstart = function () {
-
         setStatus("🔊 AI gapiryapti...");
-
-        teacherFace.classList.add("talking");
-
+        if (teacherFace) teacherFace.classList.add("talking");
     };
 
-
-    // ======================================
-    // AI GAPIRISHNI TUGATDI
-    // ======================================
-
+    // AI gapirishni tugatdi
     speech.onend = function () {
-
-        teacherFace.classList.remove("talking");
-
+        if (teacherFace) teacherFace.classList.remove("talking");
         finishSpeaking();
-
     };
 
-
-    // ======================================
-    // OVOZ XATOLIGI
-    // ======================================
-
+    // Ovoz xatoligi
     speech.onerror = function (event) {
-
         console.error("Speech synthesis error:", event.error);
-
-        teacherFace.classList.remove("talking");
-
-        setStatus("Ovoz chiqarishda xatolik.");
-
+        if (teacherFace) teacherFace.classList.remove("talking");
+        setStatus("Ovoz chiqarishda xatolik (matn ekranga chiqarildi).");
         finishSpeaking();
-
     };
 
-
-    // OVOZNI ISHGA TUSHIRISH
+    // Ovozni ishga tushirish
     window.speechSynthesis.speak(speech);
-
 }
 
 
@@ -464,15 +330,11 @@ function speakText(text) {
 // ==========================================
 
 function finishSpeaking() {
-
     isBusy = false;
 
-    teacherFace.classList.remove("talking");
-
-    micButton.disabled = !recognition;
-
-    sendButton.disabled = !recognizedText;
+    if (teacherFace) teacherFace.classList.remove("talking");
+    if (micButton) micButton.disabled = !recognition;
+    if (sendButton) sendButton.disabled = !recognizedText;
 
     setStatus("Tayyor. Yana gapirishingiz mumkin.");
-
 }
